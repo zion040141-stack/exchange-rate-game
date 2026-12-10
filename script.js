@@ -245,9 +245,11 @@ function showScreen(id) {
 const setupState = {
   teamCount: 2,
   diceMode: "app",
+  laps: 3,
 };
 
 const teamCountRowEl = document.getElementById("team-count-row");
+const lapCountRowEl = document.getElementById("lap-count-row");
 const diceModeBtns = document.querySelectorAll("#dice-mode-row .option-btn");
 const startGameBtn = document.getElementById("start-game-btn");
 
@@ -260,6 +262,17 @@ for (let t = 1; t <= ANIMAL_NAMES.length; t++) {
     teamCountRowEl.querySelectorAll(".option-btn").forEach((b) => b.classList.toggle("active", b === btn));
   });
   teamCountRowEl.appendChild(btn);
+}
+
+for (let l = 1; l <= 3; l++) {
+  const btn = document.createElement("button");
+  btn.className = "option-btn" + (l === setupState.laps ? " active" : "");
+  btn.textContent = `${l}바퀴`;
+  btn.addEventListener("click", () => {
+    setupState.laps = l;
+    lapCountRowEl.querySelectorAll(".option-btn").forEach((b) => b.classList.toggle("active", b === btn));
+  });
+  lapCountRowEl.appendChild(btn);
 }
 
 function renderDiceModeButtons() {
@@ -281,7 +294,8 @@ renderDiceModeButtons();
 
 // ---------------- Game state ----------------
 
-const FINISH_LAPS = 3;
+let FINISH_LAPS = 3;
+const lapWarningEl = document.getElementById("lap-warning");
 
 const state = {
   units: [],
@@ -339,6 +353,7 @@ function enterReviewMode() {
   document.getElementById("normal-panel").classList.add("hidden");
   document.getElementById("review-panel").classList.remove("hidden");
   rollBtn.classList.add("hidden");
+  document.getElementById("end-game-btn").classList.add("hidden");
   renderUnitBar();
   renderBoard();
 }
@@ -348,6 +363,7 @@ function exitReviewMode() {
   document.getElementById("normal-panel").classList.remove("hidden");
   document.getElementById("review-panel").classList.add("hidden");
   rollBtn.classList.remove("hidden");
+  document.getElementById("end-game-btn").classList.remove("hidden");
   showScreen("setup-screen");
 }
 
@@ -382,6 +398,9 @@ function startGame() {
   state.animating = false;
   state.quizLog = [];
   state.gameEndedByLaps = false;
+
+  FINISH_LAPS = setupState.laps;
+  lapWarningEl.textContent = `${FINISH_LAPS}바퀴 돌면 게임 종료!`;
 
   showScreen("game-screen");
 
@@ -1049,11 +1068,20 @@ function playDiceRollSound() {
 }
 
 // ---------------- Background music ----------------
-// A short original chiptune-style loop (not Mario's copyrighted score) —
-// procedurally generated with square-wave oscillators, mutable at any time.
+// We can't legally embed the real licensed 모두의 마블(Modoo Marble) OST here,
+// so this is an original, upbeat "board-game party" loop instead — a melody
+// voice plus a bass voice, procedurally generated with oscillators (no audio
+// files needed). Mutable on/off at any time via the toggle button.
 
-const MUSIC_NOTES = [523.25, 523.25, 659.25, 783.99, 659.25, 783.99, 987.77, 783.99];
-const MUSIC_NOTE_SECONDS = 0.32;
+const MUSIC_MELODY = [
+  523.25, 659.25, 783.99, 659.25, 523.25, 659.25, 783.99, 1046.5,
+  987.77, 783.99, 659.25, 783.99, 659.25, 523.25, 440.0, 493.88,
+];
+const MUSIC_BASS = [
+  130.81, 130.81, 196.0, 196.0, 130.81, 130.81, 196.0, 261.63,
+  164.81, 164.81, 196.0, 196.0, 174.61, 174.61, 220.0, 220.0,
+];
+const MUSIC_NOTE_SECONDS = 0.26;
 
 let musicEnabled = true;
 let musicGainNode = null;
@@ -1061,23 +1089,29 @@ let musicLoopTimeoutId = null;
 let musicStarted = false;
 const musicToggleBtn = document.getElementById("music-toggle-btn");
 
-function scheduleNextMusicNote(noteIndex) {
+function playMusicVoice(ctx, freq, startTime, duration, type, peak) {
   try {
-    const ctx = ensureAudioCtx();
     const osc = ctx.createOscillator();
     const noteGain = ctx.createGain();
-    osc.type = "square";
-    osc.frequency.value = MUSIC_NOTES[noteIndex % MUSIC_NOTES.length];
-    noteGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    noteGain.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 0.02);
-    noteGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + MUSIC_NOTE_SECONDS * 0.9);
+    osc.type = type;
+    osc.frequency.value = freq;
+    noteGain.gain.setValueAtTime(0.0001, startTime);
+    noteGain.gain.exponentialRampToValueAtTime(peak, startTime + 0.02);
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.9);
     osc.connect(noteGain);
     noteGain.connect(musicGainNode);
-    osc.start();
-    osc.stop(ctx.currentTime + MUSIC_NOTE_SECONDS);
+    osc.start(startTime);
+    osc.stop(startTime + duration);
   } catch (e) {
     // Ignore audio errors.
   }
+}
+
+function scheduleNextMusicNote(noteIndex) {
+  const ctx = ensureAudioCtx();
+  const now = ctx.currentTime;
+  playMusicVoice(ctx, MUSIC_MELODY[noteIndex % MUSIC_MELODY.length], now, MUSIC_NOTE_SECONDS, "square", 1);
+  playMusicVoice(ctx, MUSIC_BASS[noteIndex % MUSIC_BASS.length], now, MUSIC_NOTE_SECONDS, "triangle", 0.7);
   musicLoopTimeoutId = setTimeout(() => scheduleNextMusicNote(noteIndex + 1), MUSIC_NOTE_SECONDS * 1000);
 }
 
@@ -1509,14 +1543,10 @@ function wrongCategoriesFor(unitName) {
   return wrong;
 }
 
-// Placeholder ranking formula: asset score matters most, distance travelled
-// (a proxy for "how far/fast" a unit got) breaks ties and adds a bit of the
-// board-game luck factor. The exact weighting is still up for discussion.
-const DISTANCE_WEIGHT = 1;
-const SCORE_WEIGHT = 10;
-
-function rankScoreFor(unit) {
-  return unit.score * SCORE_WEIGHT + unit.distance * DISTANCE_WEIGHT;
+// Final ranking is based on asset score alone. Distance travelled only
+// breaks an exact tie between two units with the same score.
+function compareUnitsForRank(a, b) {
+  return (b.score - a.score) || (b.distance - a.distance);
 }
 
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -1547,7 +1577,7 @@ function renderPodium(ranked) {
 
 function renderReport() {
   const unitStats = computeStatsBy((e) => e.unitName);
-  const ranked = [...state.units].sort((a, b) => rankScoreFor(b) - rankScoreFor(a));
+  const ranked = [...state.units].sort(compareUnitsForRank);
 
   renderPodium(ranked);
   reportPlayerListEl.innerHTML = "";
@@ -1588,7 +1618,18 @@ function renderReport() {
   }
 }
 
+const endGameConfirmModal = document.getElementById("end-game-confirm-modal");
+
 document.getElementById("end-game-btn").addEventListener("click", () => {
+  endGameConfirmModal.classList.remove("hidden");
+});
+
+document.getElementById("end-game-cancel-btn").addEventListener("click", () => {
+  endGameConfirmModal.classList.add("hidden");
+});
+
+document.getElementById("end-game-confirm-btn").addEventListener("click", () => {
+  endGameConfirmModal.classList.add("hidden");
   renderReport();
   showScreen("report-screen");
 });

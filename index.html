@@ -28,6 +28,11 @@
         </div>
       </div>
 
+      <div class="setup-section">
+        <span class="setup-label">몇 바퀴를 돌면 게임이 끝날까요?</span>
+        <div class="option-row" id="lap-count-row"></div>
+      </div>
+
       <button id="start-game-btn" class="start-btn">게임 시작</button>
 
       <button id="dev-preview-btn" class="dev-link-btn">🛠 개발자: 리포트 화면 미리보기</button>
@@ -72,7 +77,7 @@
           <div class="panel-block">
             <span class="panel-label">현재 바퀴</span>
             <span id="lap-count" class="panel-value">0 / 3</span>
-            <p class="lap-warning">3바퀴 돌면 게임 종료!</p>
+            <p id="lap-warning" class="lap-warning">3바퀴 돌면 게임 종료!</p>
           </div>
 
           <div class="panel-block">
@@ -87,8 +92,6 @@
             </button>
             <ul id="log-list" class="log-list"></ul>
           </div>
-
-          <button id="end-game-btn" class="end-game-btn">게임 종료 · 결과 보기</button>
         </div>
 
         <div id="review-panel" class="panel-block hidden">
@@ -107,6 +110,23 @@
       <span class="roll-fab-icon">🎲</span>
       <span class="roll-fab-text">주사위 굴리기</span>
     </button>
+
+    <button id="end-game-btn" class="end-game-fab" aria-label="게임 종료">
+      <span class="end-game-fab-icon">💥</span>
+      <span class="end-game-fab-text">게임 종료</span>
+    </button>
+  </div>
+
+  <!-- 게임 종료 확인 (폭파 버튼 눌렀을 때) -->
+  <div id="end-game-confirm-modal" class="modal hidden">
+    <div class="modal-content end-game-confirm-content">
+      <h2>💥 게임을 종료할까요?</h2>
+      <p>지금 종료하면 바로 학습 피드백 리포트로 이동해요.</p>
+      <div class="option-row">
+        <button id="end-game-cancel-btn" class="option-btn">취소</button>
+        <button id="end-game-confirm-btn" class="danger-btn">종료하기</button>
+      </div>
+    </div>
   </div>
 
   <!-- 학습 피드백 리포트 화면 -->
@@ -120,7 +140,7 @@
       <div class="setup-section">
         <span class="setup-label">팀(참가자)별 순위 · 점수 · 오답</span>
         <div id="report-player-list" class="report-player-list"></div>
-        <p class="report-note">* 순위는 자산 점수를 우선하고 이동 칸 수를 더한 임시 기준입니다. (추후 조정 가능)</p>
+        <p class="report-note">* 순위는 자산 점수를 기준으로 합니다. (점수가 같으면 이동 칸 수가 많은 팀이 앞섭니다)</p>
       </div>
 
       <div class="setup-section">
