@@ -1068,124 +1068,37 @@ function playDiceRollSound() {
 }
 
 // ---------------- Background music ----------------
-// We can't legally embed any copyrighted soundtrack (e.g. 모두의 마블) here,
-// so this is a fully original, upbeat "carnival board-game" loop instead —
-// a bouncy melody, a punchy bass, and a simple kick + hi-hat beat, all
-// procedurally generated with the Web Audio API (no audio files needed).
+// A real, royalty-free recorded loop instead of the old synthesized bleeps:
+// "Happy Clappy Loop" by OwlishMedia (opengameart.org/content/happy-clappy-loop),
+// CC0 — public domain, free to use for anything, no attribution required.
 // Mutable on/off at any time via the toggle button.
 
-const MUSIC_MELODY = [
-  523.25, 659.25, 783.99, 659.25, 523.25, 659.25, 783.99, 1046.5,
-  987.77, 783.99, 659.25, 783.99, 659.25, 523.25, 440.0, 493.88,
-];
-// One bass note per beat (4 steps), looping every 16 steps.
-const MUSIC_BASS = [130.81, 196.0, 164.81, 174.61];
-const MUSIC_NOTE_SECONDS = 0.2;
-
 let musicEnabled = true;
-let musicGainNode = null;
-let musicLoopTimeoutId = null;
 let musicStarted = false;
-let musicNoiseBuffer = null;
 const musicToggleBtn = document.getElementById("music-toggle-btn");
-
-function playMusicVoice(ctx, freq, startTime, duration, type, peak) {
-  try {
-    const osc = ctx.createOscillator();
-    const noteGain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    noteGain.gain.setValueAtTime(0.0001, startTime);
-    noteGain.gain.exponentialRampToValueAtTime(peak, startTime + 0.02);
-    noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.9);
-    osc.connect(noteGain);
-    noteGain.connect(musicGainNode);
-    osc.start(startTime);
-    osc.stop(startTime + duration);
-  } catch (e) {
-    // Ignore audio errors.
-  }
-}
-
-function getMusicNoiseBuffer(ctx) {
-  if (musicNoiseBuffer) return musicNoiseBuffer;
-  const length = Math.round(ctx.sampleRate * 0.1);
-  musicNoiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
-  const data = musicNoiseBuffer.getChannelData(0);
-  for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
-  return musicNoiseBuffer;
-}
-
-function playHiHat(ctx, startTime) {
-  try {
-    const src = ctx.createBufferSource();
-    src.buffer = getMusicNoiseBuffer(ctx);
-    const hatFilter = ctx.createBiquadFilter();
-    hatFilter.type = "highpass";
-    hatFilter.frequency.value = 7000;
-    const hatGain = ctx.createGain();
-    hatGain.gain.setValueAtTime(0.4, startTime);
-    hatGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.045);
-    src.connect(hatFilter);
-    hatFilter.connect(hatGain);
-    hatGain.connect(musicGainNode);
-    src.start(startTime);
-    src.stop(startTime + 0.05);
-  } catch (e) {
-    // Ignore audio errors.
-  }
-}
-
-function playKick(ctx, startTime) {
-  try {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(150, startTime);
-    osc.frequency.exponentialRampToValueAtTime(45, startTime + 0.12);
-    gain.gain.setValueAtTime(1, startTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.16);
-    osc.connect(gain);
-    gain.connect(musicGainNode);
-    osc.start(startTime);
-    osc.stop(startTime + 0.18);
-  } catch (e) {
-    // Ignore audio errors.
-  }
-}
-
-function scheduleNextMusicNote(stepIndex) {
-  const ctx = ensureAudioCtx();
-  const now = ctx.currentTime;
-  playMusicVoice(ctx, MUSIC_MELODY[stepIndex % MUSIC_MELODY.length], now, MUSIC_NOTE_SECONDS, "square", 0.9);
-  playHiHat(ctx, now);
-  if (stepIndex % 4 === 0) {
-    const beatIndex = (stepIndex / 4) % MUSIC_BASS.length;
-    playMusicVoice(ctx, MUSIC_BASS[beatIndex], now, MUSIC_NOTE_SECONDS * 4 * 0.85, "sawtooth", 0.5);
-    playKick(ctx, now);
-  }
-  musicLoopTimeoutId = setTimeout(() => scheduleNextMusicNote(stepIndex + 1), MUSIC_NOTE_SECONDS * 1000);
-}
+const bgmAudio = document.getElementById("bgm-audio");
+if (bgmAudio) bgmAudio.volume = 0.45;
 
 function startBackgroundMusic() {
-  if (musicStarted) return;
-  try {
-    const ctx = ensureAudioCtx();
-    musicGainNode = ctx.createGain();
-    musicGainNode.gain.value = musicEnabled ? 0.06 : 0;
-    musicGainNode.connect(ctx.destination);
-    musicStarted = true;
-    scheduleNextMusicNote(0);
-  } catch (e) {
-    // Ignore audio errors.
+  if (musicStarted || !bgmAudio) return;
+  musicStarted = true;
+  if (musicEnabled) {
+    bgmAudio.play().catch(() => {
+      // Ignore autoplay-restriction errors; the toggle button can still start it.
+    });
   }
 }
 
 function setMusicEnabled(enabled) {
   musicEnabled = enabled;
   musicToggleBtn.textContent = musicEnabled ? "🔊" : "🔇";
-  if (musicGainNode) musicGainNode.gain.value = musicEnabled ? 0.06 : 0;
-  if (musicEnabled) startBackgroundMusic();
+  if (!bgmAudio) return;
+  if (musicEnabled) {
+    musicStarted = true;
+    bgmAudio.play().catch(() => {});
+  } else {
+    bgmAudio.pause();
+  }
 }
 
 musicToggleBtn.addEventListener("click", () => setMusicEnabled(!musicEnabled));
