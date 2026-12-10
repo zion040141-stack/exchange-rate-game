@@ -1,0 +1,10 @@
+{
+  "name": "환율 변동 정복하기",
+  "short_name": "환율게임",
+  "description": "보드게임으로 배우는 환율 변동",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f4f8",
+  "theme_color": "#2f6fed"
+}
