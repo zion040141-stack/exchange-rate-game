@@ -842,6 +842,10 @@ body {
   text-align: center;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   animation: modal-pop 0.2s ease;
+  /* Safety net: on a short viewport (phone landscape) this scrolls inside the
+     modal itself instead of silently cutting off its bottom. */
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
 }
 
 #event-modal .modal-content {
@@ -1447,5 +1451,216 @@ body {
   }
   #event-modal .modal-content {
     padding: 18px 14px;
+  }
+}
+
+/* ---------- Short viewport (phone landscape) ---------- */
+/* Triggers on height alone, not width — a phone turned sideways is wide but
+   only ~350-430px tall, so the max-width breakpoints above never fire here
+   and everything (board, panel, modals) needs to shrink vertically instead. */
+@media (max-height: 500px) {
+  .app-header {
+    padding: 4px 16px 2px;
+  }
+  .app-header h1 {
+    font-size: 16px;
+    margin: 0 0 4px;
+  }
+  .header-globe {
+    display: none;
+  }
+  .music-toggle-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+    left: 10px;
+    top: 6px;
+  }
+  .player-bar {
+    gap: 6px;
+  }
+  .player-chip {
+    padding: 3px 10px 3px 3px;
+    gap: 5px;
+  }
+  .chip-avatar {
+    width: 22px;
+    height: 22px;
+    font-size: 13px;
+  }
+  .chip-name {
+    font-size: 10.5px;
+  }
+  .chip-team {
+    font-size: 9px;
+  }
+  .layout {
+    padding: 6px 10px 0;
+    gap: 10px;
+  }
+  .board-stage {
+    padding: 0;
+  }
+  .board-wrap {
+    padding: 8px;
+  }
+  .board {
+    gap: 3px;
+  }
+  .tile {
+    font-size: 8px;
+    padding: 1px;
+  }
+  .tile-icon {
+    font-size: 13px;
+  }
+  .tile.corner .tile-label {
+    font-size: 8.5px;
+  }
+  .panel {
+    gap: 6px;
+  }
+  .panel-block {
+    padding: 7px 10px;
+    gap: 3px;
+  }
+  .panel-label {
+    font-size: 11.5px;
+  }
+  .panel-value {
+    font-size: 16px;
+  }
+  .lap-warning {
+    font-size: 11px;
+  }
+  .asset-rank-row {
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  .log-block {
+    min-height: 0;
+    max-height: 70px;
+  }
+  .log-list {
+    max-height: 50px;
+    font-size: 11px;
+  }
+  .end-game-danger-btn {
+    padding: 8px 0;
+    font-size: 13px;
+  }
+  .end-game-danger-icon {
+    font-size: 16px;
+  }
+  .roll-fab {
+    padding: 10px 20px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .roll-fab-icon {
+    font-size: 16px;
+  }
+  #event-modal .modal-content {
+    padding: 14px 16px;
+  }
+  .modal-content h2 {
+    font-size: 16px;
+    margin: 0 0 6px;
+  }
+  .modal-content p {
+    margin: 0 0 10px;
+    font-size: 13px;
+  }
+  #event-question {
+    font-size: 14px;
+  }
+  .quiz-timer {
+    font-size: 12px;
+    padding: 3px 8px;
+    top: 8px;
+    right: 10px;
+  }
+  .quiz-cards-row {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .quiz-card {
+    padding: 8px 8px;
+  }
+  .quiz-card-label {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+  .quiz-headline {
+    font-size: 17px;
+  }
+  .quiz-subtitle {
+    font-size: 12px;
+  }
+  .quiz-example {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .quiz-caption {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+  .quiz-team-icons {
+    font-size: 22px;
+    margin-bottom: 3px;
+  }
+  .quiz-team-label {
+    font-size: 15px;
+  }
+  .quiz-team-quote {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .answer-btn {
+    padding: 10px 8px;
+    font-size: 14px;
+    min-width: 90px;
+  }
+  #answer-btn-a,
+  #answer-btn-b {
+    padding: 14px 8px;
+    font-size: 15px;
+  }
+  #event-feedback .feedback-emoji {
+    font-size: 30px;
+    margin: 0 0 4px;
+  }
+  #event-feedback .feedback-title {
+    font-size: 38px;
+    letter-spacing: 0;
+    margin: 0 0 6px;
+  }
+  #event-feedback .feedback-stat {
+    font-size: 24px;
+    margin: 0 0 6px;
+  }
+  #event-feedback .feedback-detail {
+    font-size: 12px;
+    margin: 0 0 10px;
+  }
+  .modal-close-btn {
+    padding: 9px 22px;
+    font-size: 14px;
+  }
+}
+
+/* Wide-but-short phones only (e.g. iPhone landscape, ~700px+ wide): the board
+   and side panel still sit next to each other here, so give tiles a short,
+   landscape-friendly size and a slimmer fixed panel width. Narrower-and-short
+   devices (e.g. iPhone SE landscape) fall back to the max-width:720px
+   breakpoint's stacked layout instead — forcing this here would squeeze both
+   columns into too little width. */
+@media (max-height: 500px) and (min-width: 721px) {
+  :root {
+    --tile-w: 58px;
+    --tile-h: 38px;
+  }
+  .panel {
+    width: 210px;
   }
 }
