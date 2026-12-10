@@ -859,7 +859,7 @@ body {
 }
 
 .modal-content h2 {
-  margin: 0 0 14px;
+  margin: 0 0 18px;
   font-size: 22px;
 }
 
@@ -1063,22 +1063,22 @@ body {
 #event-feedback .feedback-emoji {
   font-size: 56px;
   line-height: 1;
-  margin: 0 0 4px;
+  margin: 0 0 10px;
 }
 
 #event-feedback .feedback-title {
-  font-size: 80px;
+  font-size: 70px;
   font-weight: 900;
   letter-spacing: -1px;
-  margin: 0 0 8px;
+  margin: 0 0 16px;
   line-height: 1;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
 }
 
 #event-feedback .feedback-stat {
-  font-size: 50px;
+  font-size: 40px;
   font-weight: 800;
-  margin: 0 0 10px;
+  margin: 0 0 18px;
   line-height: 1.1;
 }
 
@@ -1086,7 +1086,7 @@ body {
   font-size: 15px;
   font-weight: 500;
   color: var(--text-muted);
-  margin: 0 0 20px;
+  margin: 0 0 28px;
   line-height: 1.5;
 }
 
