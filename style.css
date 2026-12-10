@@ -1067,16 +1067,16 @@ body {
 }
 
 #event-feedback .feedback-title {
-  font-size: 250px;
+  font-size: 80px;
   font-weight: 900;
-  letter-spacing: -6px;
+  letter-spacing: -1px;
   margin: 0 0 8px;
   line-height: 1;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
 }
 
 #event-feedback .feedback-stat {
-  font-size: 100px;
+  font-size: 50px;
   font-weight: 800;
   margin: 0 0 10px;
   line-height: 1.1;
@@ -1394,13 +1394,6 @@ body {
   #event-feedback .feedback-emoji {
     font-size: 42px;
   }
-  #event-feedback .feedback-title {
-    font-size: 110px;
-    letter-spacing: -3px;
-  }
-  #event-feedback .feedback-stat {
-    font-size: 64px;
-  }
   #event-feedback .feedback-detail {
     font-size: 13.5px;
   }
@@ -1444,13 +1437,6 @@ body {
   }
   .quiz-cards-row {
     flex-direction: column;
-  }
-  #event-feedback .feedback-title {
-    font-size: 78px;
-    letter-spacing: -2px;
-  }
-  #event-feedback .feedback-stat {
-    font-size: 48px;
   }
   .setup-title {
     font-size: 23px;
